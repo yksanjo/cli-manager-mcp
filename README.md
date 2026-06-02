@@ -1,33 +1,67 @@
 # cli-manager-mcp
 
-## Detailed Description
+A [Model Context Protocol](https://modelcontextprotocol.io) (MCP) server that lets an
+AI assistant (e.g. Claude) manage interactive CLI terminal sessions and multi-service
+project architectures. It spawns real pseudo-terminals via `node-pty`, runs commands,
+captures and detects output, and orchestrates project definitions described in JSON
+config files.
 
-cli-manager-mcp is a application-focused project that evaluates core runtime signals to support reliable product operations.  
-This repository now includes a runnable baseline implementation, tests, and architecture documentation for production-oriented development.
+## What it provides
 
-## Problem Statement
+The server exposes MCP tools over stdio, including:
 
-Teams need fast, deterministic signals to prioritize work and reduce operational risk.
+- **Terminal sessions:** `create_terminal`, `execute_command`, `send_input`,
+  `get_terminal_output`, `list_terminals`, `close_terminal`,
+  `open_terminal_window(s)`
+- **Project orchestration:** `load_project`, `list_projects`, `get_project_info`,
+  `setup_project`, `start_project`, `stop_project`, `execute_project_command`,
+  `execute_service_command`, `check_dependencies`
 
-## Solution Overview
+Project architectures are defined as JSON (see the `config/` directory for examples
+such as monorepo, microservices, and single-app layouts).
 
-This project ingests runtime signals, computes a deterministic score, and emits structured results for downstream workflows.
+## Tech stack
 
-## Stack
+- TypeScript (compiled to `dist/` with `tsc`)
+- `@modelcontextprotocol/sdk` (MCP server, stdio transport)
+- `node-pty` for real terminal sessions
+- `zod` for tool argument validation
+- `uuid` for session IDs
 
-node
+Requires Node.js >= 18.
 
-## Quick Start
+## Install / build
 
 ```bash
-# inspect baseline implementation
-ls src tests docs
+npm install      # runs the build via the "prepare" script
+# or build manually:
+npm run build    # tsc -> dist/index.js
 ```
 
-## Repository Structure
+`install.sh` is a convenience installer that checks Node, installs deps, and builds.
+
+## Usage
+
+Run as an MCP stdio server:
+
+```bash
+npm start        # node dist/index.js
+```
+
+Register it with an MCP client (e.g. Claude Desktop) pointing the command at
+`node /absolute/path/to/dist/index.js`. See `docs/QUICK_START.md` and
+`docs/USAGE_EXAMPLES.md` for client configuration and examples.
+
+## Scripts
+
+- `npm run build` – compile TypeScript to `dist/`
+- `npm run dev` – compile in watch mode
+- `npm start` – run the built server
+
+## Repository structure
 
 ```text
-src/      # Core implementation
-tests/    # Smoke tests
-docs/     # Architecture and roadmap
+src/      # MCP server implementation (index.ts)
+config/   # Example project architecture definitions (JSON)
+docs/     # Architecture, quick start, usage examples, roadmap
 ```
